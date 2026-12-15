@@ -20,12 +20,11 @@ enabled = true
 GITHUB_OWNER = "AtlasReaper311"
 RAMONE_GITHUB_APP_CLIENT_ID = "Iv23li6N4hgUjzhmADah"
 RAMONE_GITHUB_APP_INSTALLATION_ID = "153185552"
-# repo → default dispatch target. atlas-notify deploys via workflow_run
-# after CI succeeds, so its dispatch target is ci.yml and the estate's
-# own chain does the deploy. If any repo's caller file is named
+# repo → explicit publish workflow. Voice dispatches deploy.yml.
+# A green CI workflow is not a publish. If a caller file is named
 # differently, fix it here and redeploy; the mapping is the single
 # source of truth for what voice can touch.
-REPO_ALLOWLIST = '{"atlas-systems":"deploy.yml","atlas-notify":"ci.yml","github-pulse":"deploy.yml","site-pulse":"deploy.yml","atlas-vault":"deploy.yml","ramone-edge":"deploy.yml"}'
+REPO_ALLOWLIST = '{"atlas-systems":"deploy.yml","atlas-notify":"deploy.yml","github-pulse":"deploy.yml","site-pulse":"deploy.yml","atlas-vault":"deploy.yml","ramone-edge":"deploy.yml"}'
 # Fast pre-response run lookup (keeps Home Assistant's rest_command
 # well inside its timeout), then the background completion watch.
 RESOLVE_ATTEMPTS = "2"

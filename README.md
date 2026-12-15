@@ -45,12 +45,10 @@
 
 ```yaml
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 ```
 
-atlas-notify is the special case: its deploy runs via `workflow_run` after CI succeeds, so its dispatch target is `ci.yml` and the chain does the rest. The allowlist in `wrangler.toml` encodes exactly this.
+Every allowlisted repo, including atlas-notify, dispatches `deploy.yml`. That workflow is the production publish step. A green CI run does not publish and is not the voice target. The allowlist in `wrangler.toml` encodes exactly this.
 
 ### 2. Deploy the Worker
 
@@ -123,9 +121,9 @@ The Worker's allowlist is the single source of truth for what voice can touch; t
 
 ## Security model
 
-Concentric gates, smallest surface first. One path, one method. A shared secret in a header, compared digest-to-digest so the check leaks neither content nor length through timing. An allowlist mapping each repo to its dispatchable workflow, so a stolen secret can only re-run pipelines that already run on every push; it cannot touch a new repo, and it cannot run arbitrary workflow files against the estate without an explicit mapping. Behind all of that, the Worker mints a short-lived GitHub App installation token scoped to Actions on six named repos. A fine-grained PAT fallback can stay briefly during cutover, but the App path should become the steady-state credential.
+Concentric gates, smallest surface first. One path, one method. A shared secret in a header, compared digest-to-digest so the check leaks neither content nor length through timing. An allowlist mapping each repo to its explicit publish workflow, so a stolen secret can only start that mapped publish; it cannot touch a new repo, and it cannot run arbitrary workflow files against the estate without an explicit mapping. A green CI workflow is not a publish. Behind all of that, the Worker mints a short-lived GitHub App installation token scoped to Actions on six named repos. A fine-grained PAT fallback can stay briefly during cutover, but the App path should become the steady-state credential.
 
-The blast radius of full compromise is therefore: someone can redeploy main. The pipelines' own checks still gate what main deploys.
+The blast radius of full compromise is therefore: someone can start the explicit production publish for main. Checks still have to pass before that step publishes.
 
 ## Design notes
 

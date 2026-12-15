@@ -13,7 +13,8 @@
  *     the comparison leaks neither content nor length timing.
  *   - The repo must be allowlisted; the allowlist maps each repo to
  *     its dispatchable workflow, so a stolen secret can only re-run
- *     pipelines the estate already runs on push.
+ *     the explicit publish workflow mapped for that repo. A green
+ *     CI workflow is not a publish.
  *   - GitHub access prefers a short-lived App installation token scoped
  *     to Actions read/write on the six allowlisted repos. The old
  *     fine-grained PAT remains a temporary fallback during migration.
