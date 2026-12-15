@@ -30,6 +30,9 @@ jobs:
           cache: npm
           cache-dependency-path: worker/package-lock.json
 
+      - name: Check the production publish gate
+        run: node --test test/publish-gate.test.mjs
+
       - name: Parse-check the Worker (ES modules)
         run: |
           for f in worker/src/*.js; do
