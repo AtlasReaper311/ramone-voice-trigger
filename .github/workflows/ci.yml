@@ -33,6 +33,9 @@ jobs:
       - name: Check the production publish gate
         run: node --test test/publish-gate.test.mjs
 
+      - name: Check the spoken deploy evidence classes
+        run: node --test test/evidence.test.mjs
+
       - name: Parse-check the Worker (ES modules)
         run: |
           for f in worker/src/*.js; do

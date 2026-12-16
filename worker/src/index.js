@@ -28,6 +28,12 @@
 
 import { handleMeta } from "./_meta.js";
 import { dispatchWorkflow, getRun, resolveRun, sleep } from "./github.js";
+import {
+  completedRunEvidence,
+  dispatchEvidence,
+  unfinishedRunEvidence,
+  unidentifiedRunEvidence,
+} from "./evidence.js";
 import { notify } from "./notify.js";
 
 const META = {
@@ -78,12 +84,14 @@ async function watchAndNotify(env, job) {
   await notify(env, {
     level: "info",
     title: `voice deploy: ${job.repo}`,
-    message: `Deploy triggered by voice: ${job.repo}/${job.workflow}@${job.ref}`,
+    message: `Deploy triggered by voice: ${job.repo}/${job.workflow}@${job.ref}. ${dispatchEvidence().sentence}`,
     fields: {
       repo: job.repo,
       workflow: job.workflow,
       ref: job.ref,
       run_url: job.runUrl,
+      evidence_class: dispatchEvidence().evidence_class,
+      live_verified: "false",
     },
   });
 
@@ -97,9 +105,16 @@ async function watchAndNotify(env, job) {
       level: "warning",
       title: `voice deploy: ${job.repo} run not identified`,
       message:
-        "Dispatch was accepted but the run could not be matched; " +
-        "the pipeline's own notify will report the result.",
-      fields: { repo: job.repo, workflow: job.workflow, ref: job.ref, run_url: job.runUrl },
+        `${unidentifiedRunEvidence().sentence} ` +
+        "The pipeline's own notify will report the result.",
+      fields: {
+        repo: job.repo,
+        workflow: job.workflow,
+        ref: job.ref,
+        run_url: job.runUrl,
+        evidence_class: unidentifiedRunEvidence().evidence_class,
+        live_verified: "false",
+      },
     });
     return;
   }
@@ -112,17 +127,20 @@ async function watchAndNotify(env, job) {
     try {
       const state = await getRun(env, job.repo, run.id);
       if (state.status === "completed") {
-        const ok = state.conclusion === "success";
+        const evidence = completedRunEvidence(state);
+        const ok = evidence.evidence_class === "run-succeeded-live-unverified";
         await notify(env, {
-          level: ok ? "success" : "failure",
-          title: `voice deploy ${state.conclusion}: ${job.repo}`,
-          message: `${job.repo}/${job.workflow}@${job.ref} finished: ${state.conclusion}`,
+          level: ok ? "info" : "failure",
+          title: `voice deploy run ${state.conclusion}: ${job.repo}`,
+          message: `${job.repo}/${job.workflow}@${job.ref} finished: ${state.conclusion}. ${evidence.sentence}`,
           fields: {
             repo: job.repo,
             workflow: job.workflow,
             ref: job.ref,
             conclusion: state.conclusion,
             run_url: state.html_url,
+            evidence_class: evidence.evidence_class,
+            live_verified: "false",
           },
         });
         return;
@@ -134,8 +152,15 @@ async function watchAndNotify(env, job) {
   await notify(env, {
     level: "warning",
     title: `voice deploy still running: ${job.repo}`,
-    message: `No completion within ${timeoutS}s; the pipeline notify will report the result.`,
-    fields: { repo: job.repo, workflow: job.workflow, ref: job.ref, run_url: run.html_url },
+    message: `${unfinishedRunEvidence(timeoutS).sentence} The pipeline notify will report the result.`,
+    fields: {
+      repo: job.repo,
+      workflow: job.workflow,
+      ref: job.ref,
+      run_url: run.html_url,
+      evidence_class: unfinishedRunEvidence(timeoutS).evidence_class,
+      live_verified: "false",
+    },
   });
 }
 
@@ -216,6 +241,14 @@ export default {
 
     ctx.waitUntil(watchAndNotify(env, { repo, workflow, ref, run, runUrl, sinceIso }));
 
-    return json({ triggered: true, repo, workflow, ref, run_url: runUrl });
+    return json({
+      triggered: true,
+      repo,
+      workflow,
+      ref,
+      run_url: runUrl,
+      evidence_class: dispatchEvidence().evidence_class,
+      live_verified: false,
+    });
   },
 };
