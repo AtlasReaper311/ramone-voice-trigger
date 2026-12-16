@@ -192,3 +192,18 @@ Voice here is not a feature, it is a client; when deployment is already an authe
 ---
 
 Part of [atlas-systems.uk](https://atlas-systems.uk)
+
+## What a spoken deploy reports
+
+The Worker dispatches the allowlisted publish workflow and watches that one run. It reports an evidence class with every message and never says deployed or live, because it does not check the live site.
+
+| Class | Meaning |
+|---|---|
+| `dispatch-accepted` | GitHub accepted the dispatch. Nothing is published yet. |
+| `run-not-identified` | Dispatch accepted but the run could not be matched. |
+| `run-succeeded-live-unverified` | The run concluded success. The live site was not checked. |
+| `run-failed` | The run failed. A commit the production gate refused lands here. |
+| `run-not-published` | The run was cancelled, skipped or ended without success. |
+| `run-unfinished` | No completion inside the watch window. |
+
+`live_verified` is always `false` in these messages. Only a separate check of the live surface can change that.
