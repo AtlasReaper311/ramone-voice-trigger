@@ -205,8 +205,17 @@ export default {
       return json({ error: `repo not allowlisted: ${repo}`, allowed: Object.keys(allowlist) }, 403);
     }
 
-    const workflow = body.workflow || allowlist[repo];
-    const ref = body.ref || "main";
+    // The allowlist is the only authority for what runs and where. A caller
+    // may restate the mapped workflow or main, but cannot choose another
+    // workflow file or a branch, even with a valid trigger secret.
+    const workflow = allowlist[repo];
+    const ref = "main";
+    if (body.workflow !== undefined && body.workflow !== workflow) {
+      return json({ error: `workflow is fixed for ${repo}` }, 400);
+    }
+    if (body.ref !== undefined && body.ref !== ref) {
+      return json({ error: "ref is fixed to main" }, 400);
+    }
     // Skew buffer: the run's created_at can predate our clock slightly.
     const sinceIso = new Date(Date.now() - 5000).toISOString();
 
