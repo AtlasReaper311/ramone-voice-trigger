@@ -26,7 +26,7 @@
  * the pipeline's own notify remains the guaranteed completion signal.
  */
 
-import { handleMeta } from "./_meta.js";
+import { handleMeta } from "./kit/meta.js";
 import { dispatchWorkflow, getRun, resolveRun, sleep } from "./github.js";
 import {
   completedRunEvidence,
