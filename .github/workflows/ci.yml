@@ -36,6 +36,11 @@ jobs:
       - name: Check the spoken deploy evidence classes
         run: node --test test/evidence.test.mjs
 
+      - name: Check the worker-meta-kit adoption contract
+        run: |
+          node --test test/kit-adoption.test.mjs
+          python3 scripts/verify_vendored.py --manifest kit/worker-meta-kit-2.0.0.release-manifest.json --dir worker/src/kit --file meta.js
+
       - name: Parse-check the Worker (ES modules)
         run: |
           for f in worker/src/*.js; do
